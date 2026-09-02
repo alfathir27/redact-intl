@@ -1,0 +1,56 @@
+{
+  "name": "@alfathir27/redact-intl",
+  "version": "0.1.0",
+  "description": "Detect and redact national identifiers across countries — NIK, CPF, PESEL, Aadhaar, NIF — plus emails and phone numbers. Zero dependency, pluggable per country.",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "bin": {
+    "redact-intl": "cli.js"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "cli.js",
+    "countries/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node test.js",
+    "bench": "node bench.js"
+  },
+  "keywords": [
+    "pii",
+    "redaction",
+    "masking",
+    "gdpr",
+    "privacy",
+    "log",
+    "international",
+    "cpf",
+    "pesel",
+    "aadhaar",
+    "nik"
+  ],
+  "license": "MIT",
+  "author": "alfathir27 <admin@alfathir.id> (https://alfathir.id)",
+  "homepage": "https://github.com/alfathir27/redact-intl#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/alfathir27/redact-intl.git"
+  },
+  "bugs": {
+    "url": "https://github.com/alfathir27/redact-intl/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": false
+  },
+  "funding": {
+    "type": "individual",
+    "url": "https://alfathir.id"
+  }
+}
