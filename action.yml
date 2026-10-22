@@ -1,0 +1,43 @@
+name: 'redact-intl'
+description: 'Redact national identifiers, emails and phone numbers in files before uploading them as artifacts'
+author: 'alfathir27'
+branding:
+  icon: 'eye-off'
+  color: 'blue'
+
+inputs:
+  files:
+    description: 'Glob of files to redact in place'
+    required: true
+    default: '**/*.log'
+  style:
+    description: 'partial | full | hash'
+    required: false
+    default: 'partial'
+  countries:
+    description: 'Comma separated country codes, empty = all'
+    required: false
+    default: ''
+
+runs:
+  using: 'composite'
+  steps:
+    - shell: bash
+      run: |
+        set -euo pipefail
+        npm i --no-save --no-audit --no-fund @alfathir27/redact-intl
+        shopt -s globstar nullglob
+        n=0
+        for f in ${{ inputs.files }}; do
+          [ -f "$f" ] || continue
+          node -e '
+            const fs = require("fs");
+            const { mask } = require("@alfathir27/redact-intl");
+            const [file, style, countryList] = process.argv.slice(1);
+            const opts = { style };
+            if (countryList) opts.countries = countryList.split(",");
+            fs.writeFileSync(file, mask(fs.readFileSync(file, "utf8"), opts));
+          ' "$f" "${{ inputs.style }}" "${{ inputs.countries }}"
+          n=$((n+1))
+        done
+        echo "redacted files: $n"
