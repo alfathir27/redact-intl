@@ -1,0 +1,73 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '0 3 * * 1'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [18, 20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+      - name: bench
+        if: matrix.node == 22
+        run: npm run bench
+      - name: cli smoke
+        run: |
+          echo "NIK 3171012301900001 CPF 111.444.777-35" | node cli.js
+          echo "NIK 3171012301900001" | node cli.js --list
+          echo "NIK 3171012301900001" | node cli.js --style full
+          node cli.js -c
+      - name: field name guard
+        run: |
+          ! grep -rnE '\b(gaya|penuh|sebagian|temukan|maskObjek|negara)\b' index.js cli.js index.d.ts
+
+  pypi:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install --disable-pip-version-check --quiet pytest
+      - run: PYTHONPATH=src python -m pytest -q
+        working-directory: pypi
+      - name: cli smoke
+        working-directory: pypi
+        run: |
+          echo "NIK 3171054401230001" | PYTHONPATH=src python -m redact_intl.cli -c id
+          PYTHONPATH=src python -m redact_intl.cli --list
+
+  dependents:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [redact-cli, redact-winston, redact-fastify]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+        working-directory: dependents/${{ matrix.package }}
+      - run: npm install --no-audit --no-fund --save-dev fastify
+        if: matrix.package == 'redact-fastify'
+        working-directory: dependents/${{ matrix.package }}
+      - run: npm test
+        working-directory: dependents/${{ matrix.package }}
