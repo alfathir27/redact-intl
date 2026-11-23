@@ -1,0 +1,20 @@
+{
+  "name": "@alfathir27/redact-cli",
+  "version": "0.1.0",
+  "description": "Redact national identifiers, emails and phone numbers on the command line",
+  "bin": { "redact-intl": "bin.js" },
+  "main": "index.js",
+  "type": "commonjs",
+  "files": ["bin.js", "index.js", "README.md", "LICENSE"],
+  "keywords": ["redact", "pii", "cli", "nik", "cpf", "aadhaar", "pesel"],
+  "author": "alfathir27 <admin@alfathir.id> (https://alfathir.id)",
+  "license": "MIT",
+  "homepage": "https://github.com/alfathir27/redact-intl/tree/main/dependents/redact-cli",
+  "repository": { "type": "git", "url": "git+https://github.com/alfathir27/redact-intl.git" },
+  "bugs": { "url": "https://github.com/alfathir27/redact-intl/issues" },
+  "funding": { "type": "individual", "url": "https://alfathir.id" },
+  "publishConfig": { "access": "public" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "@alfathir27/redact-intl": "^0.1.0" },
+  "scripts": { "test": "node test.js" }
+}

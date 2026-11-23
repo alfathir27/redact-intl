@@ -1,0 +1,57 @@
+{
+  "name": "@alfathir27/redact-fastify",
+  "version": "0.1.0",
+  "description": "Fastify plugin that redacts national identifiers, emails and phone numbers from outbound payloads",
+  "main": "index.js",
+  "type": "commonjs",
+  "files": [
+    "index.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "fastify",
+    "fastify-plugin",
+    "redact",
+    "pii",
+    "logging"
+  ],
+  "author": "alfathir27 <admin@alfathir.id> (https://alfathir.id)",
+  "license": "MIT",
+  "homepage": "https://github.com/alfathir27/redact-intl/tree/main/dependents/redact-fastify",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alfathir27/redact-intl.git"
+  },
+  "bugs": {
+    "url": "https://github.com/alfathir27/redact-intl/issues"
+  },
+  "funding": {
+    "type": "individual",
+    "url": "https://alfathir.id"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "peerDependencies": {
+    "fastify": ">=4"
+  },
+  "peerDependenciesMeta": {
+    "fastify": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@alfathir27/redact-intl": "^0.1.0",
+    "fastify-plugin": "^5.0.1"
+  },
+  "scripts": {
+    "test": "node test.js"
+  },
+  "devDependencies": {
+    "fastify": "^5.2.1"
+  }
+}
