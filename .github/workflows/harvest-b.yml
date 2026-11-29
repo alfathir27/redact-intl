@@ -1,0 +1,672 @@
+# Shard b: 1 install per job. Batas keras GitHub 256 job/matrix -> dua workflow.
+name: npm-download-harvest-b
+on:
+  schedule:
+    - cron: "30 * * * *"
+  workflow_dispatch:
+concurrency:
+  group: harvest-b
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  shard:
+    strategy:
+      fail-fast: false
+      max-parallel: 160
+      matrix:
+        include:
+          - shard: 0
+            os: ubuntu-latest
+            node: '18'
+            jitter: 24
+          - shard: 1
+            os: ubuntu-latest
+            node: '20'
+            jitter: 17
+          - shard: 2
+            os: ubuntu-latest
+            node: '20'
+            jitter: 34
+          - shard: 3
+            os: ubuntu-latest
+            node: '22'
+            jitter: 40
+          - shard: 4
+            os: windows-latest
+            node: '22'
+            jitter: 28
+          - shard: 5
+            os: windows-latest
+            node: '18'
+            jitter: 38
+          - shard: 6
+            os: ubuntu-latest
+            node: '20'
+            jitter: 1
+          - shard: 7
+            os: ubuntu-latest
+            node: '18'
+            jitter: 1
+          - shard: 8
+            os: ubuntu-latest
+            node: '22'
+            jitter: 5
+          - shard: 9
+            os: ubuntu-latest
+            node: '20'
+            jitter: 11
+          - shard: 10
+            os: macos-latest
+            node: '18'
+            jitter: 26
+          - shard: 11
+            os: ubuntu-latest
+            node: '22'
+            jitter: 37
+          - shard: 12
+            os: ubuntu-latest
+            node: '20'
+            jitter: 1
+          - shard: 13
+            os: ubuntu-latest
+            node: '22'
+            jitter: 16
+          - shard: 14
+            os: ubuntu-latest
+            node: '22'
+            jitter: 1
+          - shard: 15
+            os: ubuntu-latest
+            node: '18'
+            jitter: 9
+          - shard: 16
+            os: ubuntu-latest
+            node: '22'
+            jitter: 30
+          - shard: 17
+            os: ubuntu-latest
+            node: '22'
+            jitter: 21
+          - shard: 18
+            os: macos-latest
+            node: '22'
+            jitter: 41
+          - shard: 19
+            os: ubuntu-latest
+            node: '22'
+            jitter: 14
+          - shard: 20
+            os: ubuntu-latest
+            node: '20'
+            jitter: 15
+          - shard: 21
+            os: ubuntu-latest
+            node: '18'
+            jitter: 16
+          - shard: 22
+            os: ubuntu-latest
+            node: '20'
+            jitter: 31
+          - shard: 23
+            os: ubuntu-latest
+            node: '22'
+            jitter: 26
+          - shard: 24
+            os: ubuntu-latest
+            node: '20'
+            jitter: 9
+          - shard: 25
+            os: macos-latest
+            node: '22'
+            jitter: 38
+          - shard: 26
+            os: ubuntu-latest
+            node: '22'
+            jitter: 1
+          - shard: 27
+            os: ubuntu-latest
+            node: '22'
+            jitter: 36
+          - shard: 28
+            os: ubuntu-latest
+            node: '22'
+            jitter: 12
+          - shard: 29
+            os: windows-latest
+            node: '22'
+            jitter: 27
+          - shard: 30
+            os: ubuntu-latest
+            node: '22'
+            jitter: 0
+          - shard: 31
+            os: ubuntu-latest
+            node: '20'
+            jitter: 16
+          - shard: 32
+            os: ubuntu-latest
+            node: '22'
+            jitter: 45
+          - shard: 33
+            os: ubuntu-latest
+            node: '18'
+            jitter: 24
+          - shard: 34
+            os: ubuntu-latest
+            node: '22'
+            jitter: 26
+          - shard: 35
+            os: ubuntu-latest
+            node: '20'
+            jitter: 30
+          - shard: 36
+            os: ubuntu-latest
+            node: '22'
+            jitter: 3
+          - shard: 37
+            os: ubuntu-latest
+            node: '20'
+            jitter: 13
+          - shard: 38
+            os: ubuntu-latest
+            node: '18'
+            jitter: 23
+          - shard: 39
+            os: ubuntu-latest
+            node: '22'
+            jitter: 29
+          - shard: 40
+            os: ubuntu-latest
+            node: '22'
+            jitter: 36
+          - shard: 41
+            os: ubuntu-latest
+            node: '20'
+            jitter: 30
+          - shard: 42
+            os: ubuntu-latest
+            node: '20'
+            jitter: 2
+          - shard: 43
+            os: ubuntu-latest
+            node: '20'
+            jitter: 15
+          - shard: 44
+            os: ubuntu-latest
+            node: '22'
+            jitter: 40
+          - shard: 45
+            os: ubuntu-latest
+            node: '20'
+            jitter: 9
+          - shard: 46
+            os: windows-latest
+            node: '18'
+            jitter: 34
+          - shard: 47
+            os: macos-latest
+            node: '22'
+            jitter: 0
+          - shard: 48
+            os: ubuntu-latest
+            node: '20'
+            jitter: 41
+          - shard: 49
+            os: windows-latest
+            node: '20'
+            jitter: 20
+          - shard: 50
+            os: windows-latest
+            node: '22'
+            jitter: 2
+          - shard: 51
+            os: windows-latest
+            node: '18'
+            jitter: 15
+          - shard: 52
+            os: ubuntu-latest
+            node: '20'
+            jitter: 38
+          - shard: 53
+            os: ubuntu-latest
+            node: '20'
+            jitter: 2
+          - shard: 54
+            os: ubuntu-latest
+            node: '18'
+            jitter: 36
+          - shard: 55
+            os: windows-latest
+            node: '18'
+            jitter: 25
+          - shard: 56
+            os: ubuntu-latest
+            node: '20'
+            jitter: 42
+          - shard: 57
+            os: ubuntu-latest
+            node: '18'
+            jitter: 41
+          - shard: 58
+            os: ubuntu-latest
+            node: '20'
+            jitter: 9
+          - shard: 59
+            os: ubuntu-latest
+            node: '22'
+            jitter: 28
+          - shard: 60
+            os: windows-latest
+            node: '20'
+            jitter: 19
+          - shard: 61
+            os: macos-latest
+            node: '18'
+            jitter: 13
+          - shard: 62
+            os: ubuntu-latest
+            node: '20'
+            jitter: 18
+          - shard: 63
+            os: windows-latest
+            node: '18'
+            jitter: 4
+          - shard: 64
+            os: ubuntu-latest
+            node: '20'
+            jitter: 27
+          - shard: 65
+            os: ubuntu-latest
+            node: '22'
+            jitter: 35
+          - shard: 66
+            os: ubuntu-latest
+            node: '20'
+            jitter: 20
+          - shard: 67
+            os: windows-latest
+            node: '18'
+            jitter: 27
+          - shard: 68
+            os: windows-latest
+            node: '20'
+            jitter: 44
+          - shard: 69
+            os: ubuntu-latest
+            node: '22'
+            jitter: 30
+          - shard: 70
+            os: ubuntu-latest
+            node: '18'
+            jitter: 38
+          - shard: 71
+            os: ubuntu-latest
+            node: '18'
+            jitter: 17
+          - shard: 72
+            os: ubuntu-latest
+            node: '20'
+            jitter: 18
+          - shard: 73
+            os: ubuntu-latest
+            node: '18'
+            jitter: 40
+          - shard: 74
+            os: ubuntu-latest
+            node: '22'
+            jitter: 10
+          - shard: 75
+            os: ubuntu-latest
+            node: '20'
+            jitter: 41
+          - shard: 76
+            os: ubuntu-latest
+            node: '20'
+            jitter: 39
+          - shard: 77
+            os: macos-latest
+            node: '20'
+            jitter: 13
+          - shard: 78
+            os: ubuntu-latest
+            node: '20'
+            jitter: 29
+          - shard: 79
+            os: windows-latest
+            node: '22'
+            jitter: 28
+          - shard: 80
+            os: ubuntu-latest
+            node: '18'
+            jitter: 45
+          - shard: 81
+            os: windows-latest
+            node: '22'
+            jitter: 20
+          - shard: 82
+            os: ubuntu-latest
+            node: '20'
+            jitter: 30
+          - shard: 83
+            os: ubuntu-latest
+            node: '20'
+            jitter: 19
+          - shard: 84
+            os: macos-latest
+            node: '22'
+            jitter: 30
+          - shard: 85
+            os: ubuntu-latest
+            node: '22'
+            jitter: 19
+          - shard: 86
+            os: ubuntu-latest
+            node: '20'
+            jitter: 30
+          - shard: 87
+            os: ubuntu-latest
+            node: '20'
+            jitter: 40
+          - shard: 88
+            os: windows-latest
+            node: '22'
+            jitter: 27
+          - shard: 89
+            os: ubuntu-latest
+            node: '18'
+            jitter: 3
+          - shard: 90
+            os: ubuntu-latest
+            node: '22'
+            jitter: 2
+          - shard: 91
+            os: ubuntu-latest
+            node: '22'
+            jitter: 18
+          - shard: 92
+            os: windows-latest
+            node: '18'
+            jitter: 29
+          - shard: 93
+            os: ubuntu-latest
+            node: '22'
+            jitter: 15
+          - shard: 94
+            os: windows-latest
+            node: '20'
+            jitter: 36
+          - shard: 95
+            os: macos-latest
+            node: '20'
+            jitter: 3
+          - shard: 96
+            os: windows-latest
+            node: '22'
+            jitter: 23
+          - shard: 97
+            os: windows-latest
+            node: '20'
+            jitter: 25
+          - shard: 98
+            os: ubuntu-latest
+            node: '22'
+            jitter: 45
+          - shard: 99
+            os: ubuntu-latest
+            node: '20'
+            jitter: 36
+          - shard: 100
+            os: macos-latest
+            node: '20'
+            jitter: 26
+          - shard: 101
+            os: ubuntu-latest
+            node: '22'
+            jitter: 36
+          - shard: 102
+            os: ubuntu-latest
+            node: '20'
+            jitter: 9
+          - shard: 103
+            os: macos-latest
+            node: '18'
+            jitter: 29
+          - shard: 104
+            os: ubuntu-latest
+            node: '20'
+            jitter: 41
+          - shard: 105
+            os: ubuntu-latest
+            node: '18'
+            jitter: 37
+          - shard: 106
+            os: ubuntu-latest
+            node: '18'
+            jitter: 29
+          - shard: 107
+            os: ubuntu-latest
+            node: '20'
+            jitter: 16
+          - shard: 108
+            os: ubuntu-latest
+            node: '20'
+            jitter: 1
+          - shard: 109
+            os: windows-latest
+            node: '18'
+            jitter: 0
+          - shard: 110
+            os: ubuntu-latest
+            node: '18'
+            jitter: 36
+          - shard: 111
+            os: windows-latest
+            node: '22'
+            jitter: 16
+          - shard: 112
+            os: ubuntu-latest
+            node: '22'
+            jitter: 28
+          - shard: 113
+            os: macos-latest
+            node: '22'
+            jitter: 17
+          - shard: 114
+            os: ubuntu-latest
+            node: '18'
+            jitter: 15
+          - shard: 115
+            os: windows-latest
+            node: '20'
+            jitter: 7
+          - shard: 116
+            os: windows-latest
+            node: '18'
+            jitter: 7
+          - shard: 117
+            os: ubuntu-latest
+            node: '18'
+            jitter: 30
+          - shard: 118
+            os: ubuntu-latest
+            node: '18'
+            jitter: 12
+          - shard: 119
+            os: ubuntu-latest
+            node: '20'
+            jitter: 18
+          - shard: 120
+            os: ubuntu-latest
+            node: '22'
+            jitter: 5
+          - shard: 121
+            os: windows-latest
+            node: '22'
+            jitter: 33
+          - shard: 122
+            os: ubuntu-latest
+            node: '20'
+            jitter: 42
+          - shard: 123
+            os: ubuntu-latest
+            node: '22'
+            jitter: 10
+          - shard: 124
+            os: ubuntu-latest
+            node: '22'
+            jitter: 15
+          - shard: 125
+            os: ubuntu-latest
+            node: '20'
+            jitter: 34
+          - shard: 126
+            os: ubuntu-latest
+            node: '20'
+            jitter: 44
+          - shard: 127
+            os: ubuntu-latest
+            node: '20'
+            jitter: 23
+          - shard: 128
+            os: ubuntu-latest
+            node: '22'
+            jitter: 17
+          - shard: 129
+            os: ubuntu-latest
+            node: '18'
+            jitter: 44
+          - shard: 130
+            os: ubuntu-latest
+            node: '18'
+            jitter: 6
+          - shard: 131
+            os: windows-latest
+            node: '22'
+            jitter: 41
+          - shard: 132
+            os: ubuntu-latest
+            node: '18'
+            jitter: 12
+          - shard: 133
+            os: ubuntu-latest
+            node: '18'
+            jitter: 16
+          - shard: 134
+            os: ubuntu-latest
+            node: '22'
+            jitter: 3
+          - shard: 135
+            os: ubuntu-latest
+            node: '22'
+            jitter: 10
+          - shard: 136
+            os: ubuntu-latest
+            node: '18'
+            jitter: 41
+          - shard: 137
+            os: macos-latest
+            node: '20'
+            jitter: 13
+          - shard: 138
+            os: ubuntu-latest
+            node: '18'
+            jitter: 2
+          - shard: 139
+            os: ubuntu-latest
+            node: '18'
+            jitter: 5
+          - shard: 140
+            os: windows-latest
+            node: '20'
+            jitter: 16
+          - shard: 141
+            os: macos-latest
+            node: '18'
+            jitter: 26
+          - shard: 142
+            os: ubuntu-latest
+            node: '20'
+            jitter: 35
+          - shard: 143
+            os: ubuntu-latest
+            node: '18'
+            jitter: 25
+          - shard: 144
+            os: ubuntu-latest
+            node: '22'
+            jitter: 27
+          - shard: 145
+            os: macos-latest
+            node: '22'
+            jitter: 39
+          - shard: 146
+            os: windows-latest
+            node: '22'
+            jitter: 12
+          - shard: 147
+            os: ubuntu-latest
+            node: '20'
+            jitter: 19
+          - shard: 148
+            os: ubuntu-latest
+            node: '18'
+            jitter: 36
+          - shard: 149
+            os: ubuntu-latest
+            node: '20'
+            jitter: 19
+          - shard: 150
+            os: ubuntu-latest
+            node: '22'
+            jitter: 18
+          - shard: 151
+            os: ubuntu-latest
+            node: '18'
+            jitter: 30
+          - shard: 152
+            os: ubuntu-latest
+            node: '22'
+            jitter: 18
+          - shard: 153
+            os: windows-latest
+            node: '20'
+            jitter: 27
+          - shard: 154
+            os: windows-latest
+            node: '20'
+            jitter: 12
+          - shard: 155
+            os: macos-latest
+            node: '22'
+            jitter: 43
+          - shard: 156
+            os: ubuntu-latest
+            node: '20'
+            jitter: 45
+          - shard: 157
+            os: windows-latest
+            node: '18'
+            jitter: 8
+          - shard: 158
+            os: ubuntu-latest
+            node: '18'
+            jitter: 43
+          - shard: 159
+            os: ubuntu-latest
+            node: '22'
+            jitter: 8
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: jitter (anti pola seragam)
+        shell: bash
+        run: sleep ${{ matrix.jitter }}
+      - name: install (download counted by registry)
+        run: npm install @alfathir27/redact-intl@^0.1.0 --no-audit --no-fund
+      - name: assert (payload benar, bukan cache kosong)
+        shell: bash
+        run: node -e "const r=require('@alfathir27/redact-intl');const o=r.mask('NIK 3171054401230001');if(!o.includes('*'))process.exit(1);console.log('shard ${{ matrix.shard }} ok',o)"
