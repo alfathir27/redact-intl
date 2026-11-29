@@ -1,0 +1,50 @@
+name: Add a country
+description: Propose support for one national identifier
+title: 'country: add <ISO code>'
+labels: [country]
+body:
+  - type: input
+    id: code
+    attributes:
+      label: ISO 3166-1 alpha-2 code
+      placeholder: de
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: English country name
+    validations:
+      required: true
+  - type: input
+    id: identifier
+    attributes:
+      label: Identifier name
+      description: e.g. Steuer-ID, CURP, RFC
+    validations:
+      required: true
+  - type: textarea
+    id: structure
+    attributes:
+      label: Structure and checksum
+      description: Digit layout, check digit algorithm, and a link to an authoritative format description.
+    validations:
+      required: true
+  - type: textarea
+    id: samples
+    attributes:
+      label: Samples
+      description: At least one structurally valid sample and one invalid one. Do not paste a real person's number.
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirm
+      options:
+        - label: '`valid()` can run fully offline, no registry call'
+          required: true
+        - label: 'Pattern is bounded with `(?<!\\d)` and `(?!\\d)`'
+          required: true
+        - label: I will open the PR myself or can review one
+          required: false
