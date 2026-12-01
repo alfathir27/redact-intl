@@ -1,0 +1,40 @@
+{
+  "name": "@alfathir27/redact-pino",
+  "version": "0.1.0",
+  "description": "pino formatter that masks national identifiers, emails and phone numbers",
+  "main": "index.js",
+  "license": "MIT",
+  "author": "alfathir27 <admin@alfathir.id>",
+  "homepage": "https://github.com/alfathir27/redact-intl/tree/main/dependents/redact-pino",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alfathir27/redact-intl.git"
+  },
+  "keywords": [
+    "pino",
+    "redact",
+    "pii",
+    "logging",
+    "nik",
+    "cpf"
+  ],
+  "files": [
+    "index.js",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node test.js"
+  },
+  "dependencies": {
+    "@alfathir27/redact-intl": "^0.1.0"
+  },
+  "devDependencies": {
+    "pino": "^9.5.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

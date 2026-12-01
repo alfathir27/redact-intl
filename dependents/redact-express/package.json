@@ -1,0 +1,40 @@
+{
+  "name": "@alfathir27/redact-express",
+  "version": "0.1.0",
+  "description": "Express middleware that masks national identifiers, emails and phone numbers in JSON responses",
+  "main": "index.js",
+  "license": "MIT",
+  "author": "alfathir27 <admin@alfathir.id>",
+  "homepage": "https://github.com/alfathir27/redact-intl/tree/main/dependents/redact-express",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alfathir27/redact-intl.git"
+  },
+  "keywords": [
+    "express",
+    "middleware",
+    "redact",
+    "pii",
+    "nik",
+    "cpf"
+  ],
+  "files": [
+    "index.js",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node test.js"
+  },
+  "dependencies": {
+    "@alfathir27/redact-intl": "^0.1.0"
+  },
+  "devDependencies": {
+    "express": "^4.21.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
