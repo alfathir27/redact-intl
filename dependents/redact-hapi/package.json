@@ -1,0 +1,16 @@
+{
+  "name": "@alfathir27/redact-hapi",
+  "version": "0.1.0",
+  "description": "hapi plugin that masks national identifiers, emails and phone numbers in response payloads",
+  "main": "index.js",
+  "license": "MIT",
+  "author": "alfathir27 <admin@alfathir.id>",
+  "homepage": "https://github.com/alfathir27/redact-intl/tree/main/dependents/redact-hapi",
+  "repository": { "type": "git", "url": "git+https://github.com/alfathir27/redact-intl.git" },
+  "keywords": ["hapi", "plugin", "redact", "pii", "nik", "cpf", "aadhaar"],
+  "files": ["index.js", "README.md"],
+  "scripts": { "test": "node test.js" },
+  "dependencies": { "@alfathir27/redact-intl": "^0.1.0" },
+  "publishConfig": { "access": "public" },
+  "engines": { "node": ">=18" }
+}

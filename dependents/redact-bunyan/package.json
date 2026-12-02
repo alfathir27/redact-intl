@@ -1,0 +1,16 @@
+{
+  "name": "@alfathir27/redact-bunyan",
+  "version": "0.1.0",
+  "description": "bunyan serializers that mask national identifiers, emails and phone numbers in log fields",
+  "main": "index.js",
+  "license": "MIT",
+  "author": "alfathir27 <admin@alfathir.id>",
+  "homepage": "https://github.com/alfathir27/redact-intl/tree/main/dependents/redact-bunyan",
+  "repository": { "type": "git", "url": "git+https://github.com/alfathir27/redact-intl.git" },
+  "keywords": ["bunyan", "serializer", "redact", "pii", "logging", "nik", "cpf"],
+  "files": ["index.js", "README.md"],
+  "scripts": { "test": "node test.js" },
+  "dependencies": { "@alfathir27/redact-intl": "^0.1.0" },
+  "publishConfig": { "access": "public" },
+  "engines": { "node": ">=18" }
+}
