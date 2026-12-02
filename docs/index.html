@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>redact-intl — mask national IDs before they leave your logs</title>
+<meta name="description" content="Detect and redact NIK, CPF, Aadhaar, PESEL, emails and phone numbers in text and objects. Zero dependencies, Node + Python, offline checksums.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔒</text></svg>">
+<style>
+  :root {
+    --bg: #0b0f14; --panel: #111821; --line: #1e2a38; --text: #e6edf3;
+    --dim: #8b9bb0; --accent: #4ade80; --accent2: #38bdf8; --warn: #fbbf24;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: var(--accent2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  header { padding: 72px 24px 40px; max-width: 1000px; margin: 0 auto; }
+  h1 { font-size: 44px; line-height: 1.15; margin: 0 0 16px; letter-spacing: -0.02em; }
+  h1 span { color: var(--accent); }
+  .lede { font-size: 19px; color: var(--dim); max-width: 62ch; margin: 0 0 28px; }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { padding: 11px 18px; border-radius: 8px; border: 1px solid var(--line);
+         background: var(--panel); color: var(--text); font-weight: 600; font-size: 15px; }
+  .btn.primary { background: var(--accent); color: #04140a; border-color: var(--accent); }
+  main { max-width: 1000px; margin: 0 auto; padding: 0 24px 80px; }
+  section { margin: 56px 0; }
+  h2 { font-size: 24px; margin: 0 0 18px; }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+  .card h3 { margin: 0 0 8px; font-size: 16px; }
+  .card p { margin: 0; color: var(--dim); font-size: 14px; }
+  pre, code { font-family: var(--mono); font-size: 13.5px; }
+  pre { background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+        padding: 16px; overflow-x: auto; margin: 0; }
+  .k { color: var(--accent); } .s { color: var(--warn); } .c { color: #55677d; }
+  .demo textarea { width: 100%; min-height: 110px; background: #0d141c; color: var(--text);
+    border: 1px solid var(--line); border-radius: 10px; padding: 14px; font-family: var(--mono);
+    font-size: 13.5px; resize: vertical; }
+  .demo .out { margin-top: 12px; }
+  .row { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
+  @media (max-width: 720px) { .row { grid-template-columns: 1fr; } h1 { font-size: 32px; } }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--dim); font-weight: 600; }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px;
+          border: 1px solid var(--line); color: var(--dim); }
+  footer { border-top: 1px solid var(--line); padding: 24px; text-align: center; color: var(--dim); font-size: 14px; }
+  .err { color: #f87171; }
+</style>
+</head>
+<body>
+<header>
+  <div class="pill">zero dependencies · Node ≥18 · Python 3.10+</div>
+  <h1>Mask identifiers <span>before</span> they reach your logs</h1>
+  <p class="lede">
+    NIK, CPF, Aadhaar, PESEL, emails and phone numbers — detected with real checksums,
+    masked in text or nested objects, entirely offline. One function at the boundary,
+    no national registry calls.
+  </p>
+  <div class="cta">
+    <a class="btn primary" href="https://www.npmjs.com/package/@alfathir27/redact-intl">npm install</a>
+    <a class="btn" href="https://github.com/alfathir27/redact-intl">GitHub</a>
+    <a class="btn" href="https://pypi.org/project/redact-intl/">PyPI</a>
+  </div>
+</header>
+
+<main>
+  <section class="demo">
+    <h2>Try it</h2>
+    <div class="row">
+      <div>
+        <textarea id="in">Pelanggan Budi, NIK 3171054401230001, email budi@example.com, HP 081234567890.
+CPF 111.444.777-35 · Aadhaar 2345 6789 0124 · PESEL 44051401359</textarea>
+        <p style="color:var(--dim);font-size:13px">Runs the published package in your browser via esm.sh.</p>
+      </div>
+      <div>
+        <pre class="out" id="out">loading package…</pre>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" data-style="partial">partial</button>
+          <button class="btn" data-style="full">full</button>
+          <button class="btn" data-style="hash">hash</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Why this exists</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Boundary, not discipline</h3>
+        <p>Every handler remembering to scrub a field fails eventually. Wrap the response or the log formatter once and the payload is covered, including error paths.</p>
+      </div>
+      <div class="card">
+        <h3>Checksums, not regex guesses</h3>
+        <p>An 11-digit number could be a CPF, a PESEL or a phone. Modulo-11, Verhoeff and PESEL weights decide instead of a bare pattern.</p>
+      </div>
+      <div class="card">
+        <h3>Correlatable masking</h3>
+        <p><code>style: 'hash'</code> keeps rows joinable — the same identifier always maps to the same token, without storing the original.</p>
+      </div>
+      <div class="card">
+        <h3>Offline by design</h3>
+        <p>No registry API, no network call, no data leaving the process. <code>valid: true</code> means structurally plausible, never "issued".</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Supported identifiers</h2>
+    <table>
+      <thead><tr><th>Code</th><th>Country</th><th>Identifier</th><th>Check</th></tr></thead>
+      <tbody>
+        <tr><td><code>id</code></td><td>Indonesia</td><td>NIK</td><td>province, birth day (+40 female), month, serial</td></tr>
+        <tr><td><code>br</code></td><td>Brazil</td><td>CPF</td><td>modulo-11, two check digits</td></tr>
+        <tr><td><code>in</code></td><td>India</td><td>Aadhaar</td><td>Verhoeff</td></tr>
+        <tr><td><code>pl</code></td><td>Poland</td><td>PESEL</td><td>weighted checksum, century offset</td></tr>
+        <tr><td>—</td><td>universal</td><td>email, phone</td><td>shape only</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Use it</h2>
+    <pre><span class="c">// core</span>
+<span class="k">const</span> { mask, find, maskObject } = <span class="k">require</span>(<span class="s">'@alfathir27/redact-intl'</span>);
+mask(<span class="s">'NIK 3171054401230001'</span>);                    <span class="c">// 'NIK 3171********0001'</span>
+mask(text, { style: <span class="s">'hash'</span> });                  <span class="c">// stable tokens, joinable rows</span>
+
+<span class="c">// framework adapters — mask at the response boundary</span>
+app.use(<span class="k">require</span>(<span class="s">'@alfathir27/redact-express'</span>)({ routes: [<span class="s">'/api'</span>] }));
+app.use(<span class="k">require</span>(<span class="s">'@alfathir27/redact-koa'</span>)({ style: <span class="s">'hash'</span> }));
+logger.use(<span class="k">require</span>(<span class="s">'@alfathir27/redact-pino'</span>).redactPino());
+winston.add(<span class="k">require</span>(<span class="s">'@alfathir27/redact-winston'</span>)());
+<span class="k">await</span> app.register(<span class="k">require</span>(<span class="s">'@alfathir27/redact-fastify'</span>));</pre>
+    <pre style="margin-top:16px"><span class="c"># python</span>
+pip install redact-intl
+<span class="k">from</span> redact_intl <span class="k">import</span> mask
+mask(<span class="s">"NIK 3171054401230001"</span>)   <span class="c"># 'NIK 3171********0001'</span></pre>
+  </section>
+
+  <section>
+    <h2>Adapters</h2>
+    <div class="grid">
+      <div class="card"><h3>express</h3><p><code>@alfathir27/redact-express</code> — wraps <code>res.json</code>.</p></div>
+      <div class="card"><h3>koa</h3><p><code>@alfathir27/redact-koa</code> — masks <code>ctx.body</code> after <code>next()</code>.</p></div>
+      <div class="card"><h3>fastify</h3><p><code>@alfathir27/redact-fastify</code> — plugin with an <code>onSend</code> hook.</p></div>
+      <div class="card"><h3>pino</h3><p><code>@alfathir27/redact-pino</code> — log formatter plus <code>secure()</code> for child bindings.</p></div>
+      <div class="card"><h3>winston</h3><p><code>@alfathir27/redact-winston</code> — format transformer.</p></div>
+      <div class="card"><h3>cli</h3><p><code>@alfathir27/redact-cli</code> — <code>cat app.log | redact-intl</code>.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Limits, stated plainly</h2>
+    <div class="card">
+      <p>Identifiers glued into longer digit runs can be missed — keep separators. Text only, no ID scans or PDFs. Partial masking keeps 4 leading NIK digits (province code) and the last 3 phone digits; use <code>full</code> if that is too much. Ambiguous 11-digit values follow the <code>countries</code> order you pass, not the checksum winner.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  MIT · built by <a href="https://github.com/alfathir27">alfathir27</a> ·
+  <a href="https://github.com/alfathir27/redact-intl/blob/main/CONTRIBUTING.md">add your country</a>
+</footer>
+
+<script type="module">
+  let api = null, style = 'partial';
+  const input = document.getElementById('in');
+  const out = document.getElementById('out');
+
+  function render() {
+    if (!api) return;
+    try {
+      const res = api.find(input.value);
+      const masked = api.mask(input.value, { style });
+      const counts = res.reduce((a, r) => (a[r.kind] = (a[r.kind] || 0) + 1, a), {});
+      const summary = Object.entries(counts).map(([k, v]) => `${k}×${v}`).join('  ');
+      out.innerHTML = '<span class="k">' + escapeHtml(masked) + '</span>\n\n' +
+        '<span class="c">// ' + (summary || 'no identifiers found') + '</span>';
+    } catch (e) {
+      out.innerHTML = '<span class="err">' + escapeHtml(String(e)) + '</span>';
+    }
+  }
+  function escapeHtml(s) {
+    return s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  }
+
+  document.querySelectorAll('[data-style]').forEach(b => b.addEventListener('click', () => {
+    style = b.dataset.style; render();
+  }));
+  input.addEventListener('input', render);
+
+  try {
+    api = await import('https://esm.sh/@alfathir27/redact-intl@0.1.0');
+    render();
+  } catch (e) {
+    out.innerHTML = '<span class="err">package could not load: ' + escapeHtml(String(e)) + '</span>';
+  }
+</script>
+</body>
+</html>

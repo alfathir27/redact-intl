@@ -1,5 +1,11 @@
 # redact-intl
 
+[![npm](https://img.shields.io/npm/v/@alfathir27/redact-intl?color=4ade80)](https://www.npmjs.com/package/@alfathir27/redact-intl)
+[![npm downloads](https://img.shields.io/npm/dm/@alfathir27/redact-intl)](https://www.npmjs.com/package/@alfathir27/redact-intl)
+[![PyPI](https://img.shields.io/pypi/v/redact-intl?color=38bdf8)](https://pypi.org/project/redact-intl/)
+[![compatibility](https://img.shields.io/github/actions/workflow/status/alfathir27/deps-check/check.yml?label=compatibility)](https://github.com/alfathir27/deps-check/actions)
+[![license](https://img.shields.io/npm/l/@alfathir27/redact-intl)](LICENSE)
+
 Detect and redact national identifiers, emails and phone numbers in text and objects — so records can leave a trust boundary (log files, CSV exports, analytics payloads, ticket attachments) without leaving live identifiers behind.
 
 Zero dependency. Node ≥18, library and CLI. Country rules are pluggable: adding yours is a single file.
