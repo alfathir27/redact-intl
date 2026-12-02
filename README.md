@@ -73,6 +73,24 @@ Findings are sorted by offset and never overlap. When a country rule and a gener
 - Partial masking keeps 4 leading NIK digits (province) and the last 3 phone digits. Use `style: 'full'` if that is too much.
 - Ambiguous 11-digit values follow your `countries` order, not the checksum winner.
 
+## Adapters
+
+Same rule contract, masking at the boundary of each framework:
+
+| Framework | Package | Hook |
+|---|---|---|
+| express | `@alfathir27/redact-express` | wraps `res.json` |
+| koa | `@alfathir27/redact-koa` | masks `ctx.body` after `next()` |
+| hapi | `@alfathir27/redact-hapi` | `onPreResponse` extension |
+| fastify | `@alfathir27/redact-fastify` | `onSend` hook |
+| pino | `@alfathir27/redact-pino` | `formatters.log` + `secure()` for child bindings |
+| winston | `@alfathir27/redact-winston` | format transformer |
+| bunyan | `@alfathir27/redact-bunyan` | serializers, wraps existing maps |
+| log4js | `@alfathir27/redact-log4js` | layout transformer |
+| cli | `@alfathir27/redact-cli` | `cat app.log \| redact-intl` |
+
+Python: `pip install redact-intl` — same rules, same offsets contract.
+
 ## Add your country
 
 See [CONTRIBUTING.md](CONTRIBUTING.md#adding-a-country) and `countries/_template.js`. One file, one test block, no registry entry.

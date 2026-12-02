@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Masking national IDs without breaking joins — redact-intl</title>
+<meta name="description" content="Partial, full and hash masking trade off readability against correlation. A practical look at checksum validation, the 11-digit ambiguity between CPF and PESEL, and where to put the masking call.">
+<link rel="canonical" href="https://alfathir27.github.io/redact-intl/blog/masking-national-ids.html">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔒</text></svg>">
+<style>
+  :root { --bg:#0b0f14; --panel:#111821; --line:#1e2a38; --text:#e6edf3; --dim:#8b9bb0;
+          --accent:#4ade80; --accent2:#38bdf8; --warn:#fbbf24;
+          --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font:17px/1.75 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: var(--accent2); text-decoration:none; } a:hover { text-decoration:underline; }
+  article { max-width: 720px; margin: 0 auto; padding: 64px 24px 96px; }
+  h1 { font-size: 36px; line-height:1.2; letter-spacing:-0.02em; margin:0 0 12px; }
+  h2 { font-size: 23px; margin: 44px 0 14px; }
+  h3 { font-size: 18px; margin: 28px 0 10px; }
+  .meta { color: var(--dim); font-size:14px; margin: 0 0 32px; }
+  .lede { font-size: 19px; color: #b9c7d6; }
+  p { margin: 0 0 18px; }
+  code { font-family: var(--mono); font-size: 14px; background:#182231; padding:2px 6px; border-radius:5px; }
+  pre { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px;
+        overflow-x:auto; font-family:var(--mono); font-size:13.5px; line-height:1.55; }
+  pre code { background:none; padding:0; }
+  blockquote { margin: 24px 0; padding: 2px 18px; border-left: 3px solid var(--accent); color:#b9c7d6; }
+  table { width:100%; border-collapse:collapse; font-size:14.5px; margin: 20px 0; }
+  th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color: var(--dim); font-weight:600; }
+  .c { color:#55677d; } .k { color:var(--accent); } .s { color:var(--warn); }
+  hr { border:0; border-top:1px solid var(--line); margin: 44px 0; }
+  footer { color: var(--dim); font-size:14px; }
+</style>
+</head>
+<body>
+<article>
+  <p class="meta"><a href="/redact-intl/">redact-intl</a> · 2 December 2026 · 6 min read</p>
+  <h1>Masking national IDs without breaking joins</h1>
+  <p class="lede">Three masking styles, one uncomfortable trade-off: the more you hide, the less the
+  data can be joined. Here is how I picked a default, and where the checksum work actually matters.</p>
+
+  <p>The first time an identifier reaches production logs it stops being a formatting problem and
+  becomes a compliance one. A NIK in an error message, a CPF in a request body that a framework
+  echoes back, a phone number in a stack trace — all of them look like ordinary text to a linter,
+  and all of them are personal data the moment they are written to disk.</p>
+
+  <p>Most teams solve this by remembering. A helper called in every handler, a code review rule,
+  a regex in the log pipeline. It works until someone adds an endpoint in a hurry, and the failure
+  is silent: nothing breaks, the identifier just sits in a log file for the next twelve months.</p>
+
+  <h2>Put the masking where handlers cannot skip it</h2>
+
+  <p>A handler can forget. A framework hook cannot. Every adapter in this project exists for that
+  single reason — mask at the response boundary, after the handler produced the body and before
+  serialisation:</p>
+
+  <pre><code><span class="c">// express</span>
+app.use(redactExpress({ routes: ['/api'] }));
+
+<span class="c">// koa</span>
+app.use(redactKoa({ paths: ['/api/users'] }));
+
+<span class="c">// hapi</span>
+await server.register({ plugin: redactHapi, options: { style: 'hash' } });</code></pre>
+
+  <p>Log formatters follow the same idea from the other direction: pino's <code>formatters.log</code>,
+  winston's format chain, bunyan serializers, log4js layouts. Same rule set, four different hook
+  shapes — which is why they are separate packages rather than one that pretends to know all four.</p>
+
+  <h2>The three styles, and what each one costs you</h2>
+
+  <table>
+    <thead><tr><th>Style</th><th>Output</th><th>You keep</th><th>You lose</th></tr></thead>
+    <tbody>
+      <tr><td><code>partial</code></td><td><code>3171054401230001</code> → <code>3171********0001</code></td><td>province prefix, last digits; support can still match a customer</td><td>full secrecy — 7 digits visible as a shape</td></tr>
+      <tr><td><code>full</code></td><td><code>[id]</code></td><td>nothing but the fact that an identifier was there</td><td>any ability to correlate rows</td></tr>
+      <tr><td><code>hash</code></td><td><code>&lt;id:6f1c2a0b&gt;</code></td><td>joins and counts — same input, same token</td><td>reversibility is gone, but so is the ability to look up by identifier</td></tr>
+    </tbody>
+  </table>
+
+  <p>The default is <code>partial</code> because most logs are read by humans debugging a specific
+  ticket, and a support agent needs enough to confirm they are looking at the right record. If your
+  logs go to a third-party service, that default is wrong — use <code>full</code>.</p>
+
+  <p><code>hash</code> is the interesting one. It is the only style that keeps analytics working:
+  "how many distinct users hit this error" is answerable, and two log lines referring to the same
+  person are still visibly the same person. It is not cryptography and does not pretend to be — it
+  is a stable token, not an encrypted value.</p>
+
+  <blockquote>If you need to reverse the masking later, you do not want masking. You want encryption
+  with key management, which is a different problem with different failure modes.</blockquote>
+
+  <h2>Why checksums, not just regex</h2>
+
+  <p>A bare pattern for an eleven-digit number matches a CPF, a PESEL, and half the phone numbers in
+  a support ticket. All three are eleven digits. All three are plausible. Pattern alone cannot
+  separate them, so the library validates structure first:</p>
+
+  <table>
+    <thead><tr><th>Identifier</th><th>What is checked offline</th></tr></thead>
+    <tbody>
+      <tr><td>NIK (Indonesia)</td><td>province code in range, birth day (with the +40 convention for female records), month, serial</td></tr>
+      <tr><td>CPF (Brazil)</td><td>modulo-11 with two check digits</td></tr>
+      <tr><td>Aadhaar (India)</td><td>Verhoeff checksum</td></tr>
+      <tr><td>PESEL (Poland)</td><td>weighted checksum plus century offset from the month field</td></tr>
+    </tbody>
+  </table>
+
+  <p>No network call, no national registry lookup. <code>valid: true</code> therefore means
+  <em>structurally plausible</em>, never <em>issued</em>. That distinction matters when someone asks
+  whether the tool can verify identity — it cannot, and the README says so in the limits section.</p>
+
+  <p>When two country rules both pass on the same span — an eleven-digit value that satisfies both
+  CPF and PESEL checks — the order of the <code>countries</code> array decides. It is a policy
+  decision, not a technical one, and hiding it behind a default would be the wrong call.</p>
+
+  <h2>What I would do differently next time</h2>
+
+  <p>Two things. First: the CLI should have existed before the library API, because piping a log file
+  through <code>redact-intl</code> is the fastest way to see what a rule set actually catches on real
+  data — the unit tests agreed with me, the first real log did not.</p>
+
+  <p>Second: the limits deserve to be in the README from day one, not added after someone hits them.
+  Identifiers glued into longer digit runs get missed. Text only, no ID card scans. Partial masking
+  keeps the province code. Writing those down made the API smaller, because half of the options I
+  had planned existed only to work around problems the limits admit are unsolvable.</p>
+
+  <hr>
+  <footer>
+    <a href="https://www.npmjs.com/package/@alfathir27/redact-intl">npm</a> ·
+    <a href="https://pypi.org/project/redact-intl/">PyPI</a> ·
+    <a href="https://github.com/alfathir27/redact-intl">GitHub</a> ·
+    <a href="https://alfathir27.github.io/redact-intl/">live demo</a>
+  </footer>
+</article>
+</body>
+</html>
